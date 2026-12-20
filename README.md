@@ -50,12 +50,18 @@ Run this example separately from Motion Face.
 The PC reads `/odom` and sends text to `/stackchan/talk/say`.
 This example sends no motor commands and needs no OpenAI API key.
 
-| Motion | Speech |
-| --- | --- |
-| Forward | 前に進むよ |
-| Backward | バックするよ |
-| Turn right in place | 右に回るよ |
-| Turn left in place | 左に回るよ |
+| Motion | Speech | Head turns |
+| --- | --- | --- |
+| Forward | 前に進むよ | Right |
+| Backward | バックするよ | Left |
+| Turn right in place | 右に回るよ | Left |
+| Turn left in place | 左に回るよ | Right |
+
+StackChan turns its head slowly and holds the angle when the robot stops.
+Left and right are from StackChan's point of view. The head turns about
+15° per 15 cm of travel and counters turns up to 60° from center.
+This uses odometry only. To reduce the effect on straight paths, add
+`--ros-args -p yaw_deg_per_meter:=50.0` (default 100.0).
 
 On curves, StackChan announces forward or backward motion.
 It skips short changes during speech and stays silent when stopped.

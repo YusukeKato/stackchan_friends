@@ -7,7 +7,10 @@ import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import JointState
 from std_msgs.msg import String
+
+from .head import HeadYaw
 
 
 def phrase(linear, angular):
@@ -56,6 +59,10 @@ class MotionVoice(Node):
     def __init__(self):
         super().__init__('turtlebot3_motion_voice')
         self.announcer = Announcer()
+        self.head = HeadYaw(self.declare_parameter('yaw_deg_per_meter', 100.0).value)
+        self.joints = self.create_publisher(JointState, 'stackchan/joint_commands', 1)
+        self.create_subscription(
+            JointState, 'stackchan/joint_states', self.on_joints, qos_profile_sensor_data)
         self.say = self.create_publisher(String, 'stackchan/talk/say', 1)
         self.face = self.create_publisher(String, 'stackchan/face/expression', 1)
         self.smile_until = None
@@ -81,10 +88,19 @@ class MotionVoice(Node):
             self.face.publish(String(data='neutral'))
             self.smile_until = None
 
+    def on_joints(self, msg):
+        for name, angle in zip(msg.name, msg.position):
+            if name == 'yaw_joint':
+                self.head.feedback(angle, monotonic())
+
     def on_odom(self, msg):
         velocity = msg.twist.twist
+        now = monotonic()
+        yaw = self.head.update(velocity.linear.x, velocity.angular.z, now)
+        if yaw is not None:
+            self.joints.publish(JointState(name=['yaw_joint'], position=[yaw]))
         text = self.announcer.update(
-            velocity.linear.x, velocity.angular.z, monotonic(),
+            velocity.linear.x, velocity.angular.z, now,
             self.say.get_subscription_count() > 0,
         )
         if text:

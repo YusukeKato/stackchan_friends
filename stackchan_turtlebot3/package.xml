@@ -6,6 +6,7 @@
   <maintainer email="yusukekato.contact@gmail.com">YusukeKato</maintainer>
   <license>Apache-2.0</license>
   <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>stackchan_robot_bridge</exec_depend>
