@@ -1,0 +1,19 @@
+from setuptools import setup
+
+name = 'stackchan_turtlebot3'
+setup(
+    name=name,
+    version='0.1.0',
+    license='Apache-2.0',
+    packages=[name],
+    data_files=[
+        ('share/ament_index/resource_index/packages', ['resource/' + name]),
+        ('share/' + name, ['package.xml']),
+    ],
+    install_requires=['setuptools'],
+    tests_require=['pytest'],
+    entry_points={'console_scripts': [
+        'motion_face = stackchan_turtlebot3.motion_face:main',
+        'motion_voice = stackchan_turtlebot3.motion_voice:main',
+    ]},
+)

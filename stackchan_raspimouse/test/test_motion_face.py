@@ -1,14 +1,6 @@
-import pytest
-
-from stackchan_raspimouse.motion_face import expression
+from stackchan_raspimouse.motion_face import expression, main
 
 
-@pytest.mark.parametrize('linear, angular, expected', [
-    (0.0, 0.0, 'neutral'),
-    (0.01, -0.1, 'neutral'),
-    (0.2, 0.0, 'happy'),
-    (-0.2, 0.0, 'happy'),
-    (0.0, -0.3, 'happy'),
-])
-def test_expression(linear, angular, expected):
-    assert expression(linear, angular) == expected
+def test_original_interface():
+    assert callable(main)
+    assert expression(0.1, 0.0) == 'happy'

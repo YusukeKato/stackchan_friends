@@ -1,67 +1,72 @@
-# stackchan_friends
+# StackChan Friends
 
-**StackChan Friends**
+ROS 2 examples for StackChan and other robots.
 
-スタックチャンとさまざまなロボットを ROS 2 でつなぐパッケージ集です。
+## 1. Set up
 
-## stackchan_raspimouse
+- Use Ubuntu 24.04, ROS 2 Jazzy and Docker on the PC.
+- [Set up StackChan](https://github.com/YusukeKato/stack-chan_micro-ros_arduino#talk) with `ENABLE_TALK = true` for voice.
+- Start the robot's ROS 2 nodes. Use `ROS_DOMAIN_ID=0` on the robot and PC.
 
-Raspberry Pi Mouse のオドメトリを読み、走行中はスタックチャンを笑顔にします。
-モーターへの指令は送信しません。
+## 2. Start StackChan on the PC
 
-| 方向 | トピック | 型 | QoS |
-| --- | --- | --- | --- |
-| 購読 | `/odom` | `nav_msgs/msg/Odometry` | best effort |
-| 配信 | `/stackchan/face/expression` | `std_msgs/msg/String` | reliable |
+In terminal 1, start the agent, VOICEVOX and the talk node if needed.
 
-前後速度の絶対値が 0.01 m/s または旋回速度の絶対値が 0.1 rad/s を超えると
-`happy`、それ以外は `neutral` を送ります。最初の受信後、約1秒間入力が途絶えると
-`neutral` に戻ります。表情は変化時のみ送信します。
+```bash
+source ~/ros2_ws/install/setup.bash
+env -u OPENAI_API_KEY ros2 launch stackchan_ros2 talk.launch.py agent:=true voicevox:=true no_body:=true
+```
 
-### ビルドと起動
+## 3. Run one example
 
-Ubuntu 24.04 と ROS 2 Jazzy を使用します。実機では Raspberry Pi Mouse の
-オドメトリ配信と [StackChan の micro-ROS 接続](https://github.com/YusukeKato/stack-chan_micro-ros_arduino)
-を先に起動し、各端末の ROS_DOMAIN_ID を合わせてください。
-
-リポジトリのルートで実行します。
+In terminal 2, run these commands from the repository root.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-colcon build --packages-select stackchan_raspimouse
+colcon build
 source install/setup.bash
-ros2 run stackchan_raspimouse motion_face
+ros2 run stackchan_turtlebot3 motion_voice
 ```
 
-入力名が異なる場合は `--ros-args -r odom:=/raspimouse/odom` のように指定します。
+Drive TurtleBot3 with your usual controller. StackChan smiles and says the direction in Japanese (VOICEVOX:春日部つむぎ).
 
-### 実機なしで試す
+For a smile only, replace the last command with one of these.
 
-3つの端末でそれぞれ `source install/setup.bash` を実行し、以下を順番に起動します。
+| Robot | Command |
+| --- | --- |
+| TurtleBot3 | `ros2 run stackchan_turtlebot3 motion_face` |
+| Raspberry Pi Mouse | `ros2 run stackchan_raspimouse motion_face` |
 
-```bash
-# 端末1
-ros2 run stackchan_raspimouse motion_face --ros-args \
-  -r odom:=/demo/odom -r stackchan/face/expression:=/demo/face
+If your robot uses `/tb3/odom` instead of `/odom`, add `--ros-args -r odom:=/tb3/odom`.
 
-# 端末2
-ros2 topic echo /demo/face std_msgs/msg/String
+## Supported robots
 
-# 端末3
-ros2 topic pub -r 5 /demo/odom nav_msgs/msg/Odometry \
-  '{twist: {twist: {linear: {x: 0.2}}}}'
-```
+| Robot (product page) | Support | Software |
+| --- | --- | --- |
+| [StackChan](https://shop.m5stack.com/products/stackchan-kawaii-co-created-open-source-ai-desktop-robot) | Required for all examples | [Firmware](https://github.com/YusukeKato/stack-chan_micro-ros_arduino) |
+| [TurtleBot3](https://docs.robotis.com/docs/systems/turtlebot3/overview/) | Motion Voice, Motion Face | [ROS 2](https://github.com/ROBOTIS-GIT/turtlebot3) |
+| [Raspberry Pi Mouse](https://rt-net.jp/mobility/products/raspberry-pi-mouse) | Motion Face | [ROS 2](https://github.com/YusukeKato/raspimouse_python_ros2) · [Driver](https://github.com/YusukeKato/raspimouse_python_driver) |
+| [RasPiGibbon](https://rt-net.jp/humanoid/raspberry-pi-gibbon) | Planned | [ROS 2](https://github.com/YusukeKato/raspigibbon_python_ros2) · [Driver](https://github.com/YusukeKato/raspigibbon_python_driver) |
 
-端末2に `happy` が表示されたら、端末3で Ctrl+C を押します。
-約1秒後に端末2に `neutral` が表示されます。
+## System overview
 
-### テスト
-
-```bash
-colcon test --packages-select stackchan_raspimouse
-colcon test-result --verbose
+```mermaid
+flowchart TB
+    mouse["Raspberry Pi Mouse<br/>Wheel motors and sensors"]
+    tb3["TurtleBot3<br/>Mobile base and LiDAR"]
+    arm["RasPiGibbon<br/>Arm controller"]
+    subgraph pc["Main PC · ROS 2"]
+        app["stackchan_friends<br/>ROS 2 examples"]
+        agent["micro-ROS Agent"]
+        app -->|Commands| agent
+    end
+    face["StackChan<br/>Display and sensors"]
+    mouse -->|Robot data| app
+    tb3 -->|Robot data| app
+    arm -. Planned .-> app
+    agent -->|micro-ROS| face
 ```
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[Apache 2.0](LICENSE)
