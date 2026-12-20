@@ -45,6 +45,8 @@ source install/setup.bash
 ## Motion Voice example (TurtleBot3)
 
 StackChan speaks once when TurtleBot3 starts moving or changes direction.
+It smiles while speaking and returns to a neutral face when playback ends.
+Run this example separately from Motion Face.
 The PC reads `/odom` and sends text to `/stackchan/talk/say`.
 This example sends no motor commands and needs no OpenAI API key.
 

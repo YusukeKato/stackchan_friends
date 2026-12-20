@@ -57,11 +57,29 @@ class MotionVoice(Node):
         super().__init__('turtlebot3_motion_voice')
         self.announcer = Announcer()
         self.say = self.create_publisher(String, 'stackchan/talk/say', 1)
+        self.face = self.create_publisher(String, 'stackchan/face/expression', 1)
+        self.smile_until = None
+        self.create_timer(0.2, self.check_smile)
         self.create_subscription(String, 'stackchan/talk/state', self.on_state, 10)
         self.create_subscription(Odometry, 'odom', self.on_odom, qos_profile_sensor_data)
 
     def on_state(self, msg):
-        self.announcer.state(msg.data, monotonic())
+        now = monotonic()
+        self.announcer.state(msg.data, now)
+        if msg.data == 'speaking':
+            self.face.publish(String(data='happy'))
+            self.smile_until = now + 10.0
+        elif msg.data == 'idle':
+            self.reset_smile()
+
+    def check_smile(self):
+        if self.smile_until is not None and monotonic() >= self.smile_until:
+            self.reset_smile()
+
+    def reset_smile(self):
+        if self.smile_until is not None:
+            self.face.publish(String(data='neutral'))
+            self.smile_until = None
 
     def on_odom(self, msg):
         velocity = msg.twist.twist

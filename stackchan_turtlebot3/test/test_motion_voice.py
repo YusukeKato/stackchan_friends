@@ -46,3 +46,25 @@ def test_wait_for_listener_and_reset_after_gap():
     assert a.update(-0.2, 0, 0.3, True) == 'バックするよ'
     assert a.update(-0.2, 0, 4, True) is None
     assert a.update(-0.2, 0, 4.2, True) == 'バックするよ'
+
+
+def test_smile_follows_playback():
+    from unittest.mock import Mock
+    from std_msgs.msg import String
+    from stackchan_turtlebot3.motion_voice import MotionVoice
+
+    node = Mock()
+    node.smile_until = None
+    node.reset_smile.side_effect = lambda: MotionVoice.reset_smile(node)
+    for state in ('idle', 'receiving', 'speaking', 'idle', 'idle'):
+        MotionVoice.on_state(node, String(data=state))
+    assert [c.args[0].data for c in node.face.publish.call_args_list] == ['happy', 'neutral']
+
+
+def test_smile_timeout():
+    from unittest.mock import Mock
+    from stackchan_turtlebot3.motion_voice import MotionVoice
+
+    node = Mock(smile_until=0.0)
+    MotionVoice.check_smile(node)
+    node.reset_smile.assert_called_once()
