@@ -4,9 +4,17 @@
 
 スタックチャンとさまざまなロボットを ROS 2 でつなぐパッケージ集です。
 
-## stackchan_raspimouse
+## TurtleBot3 と Raspberry Pi Mouse
 
-Raspberry Pi Mouse のオドメトリを読み、走行中はスタックチャンを笑顔にします。
+| ロボット | 起動コマンド |
+| --- | --- |
+| TurtleBot3 | `ros2 run stackchan_turtlebot3 motion_face` |
+| Raspberry Pi Mouse | `ros2 run stackchan_raspimouse motion_face` |
+
+両パッケージは共通の `stackchan_robot_bridge` を使用します。
+同じスタックチャンに接続するときは、どちらか一方を起動してください。
+
+ロボットのオドメトリを読み、走行中はスタックチャンを笑顔にします。
 モーターへの指令は送信しません。
 
 | 方向 | トピック | 型 | QoS |
@@ -20,7 +28,7 @@ Raspberry Pi Mouse のオドメトリを読み、走行中はスタックチャ�
 
 ### ビルドと起動
 
-Ubuntu 24.04 と ROS 2 Jazzy を使用します。実機では Raspberry Pi Mouse の
+Ubuntu 24.04 と ROS 2 Jazzy を使用します。実機では対象ロボットの
 オドメトリ配信と [StackChan の micro-ROS 接続](https://github.com/YusukeKato/stack-chan_micro-ros_arduino)
 を先に起動し、各端末の ROS_DOMAIN_ID を合わせてください。
 
@@ -28,12 +36,20 @@ Ubuntu 24.04 と ROS 2 Jazzy を使用します。実機では Raspberry Pi Mous
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-colcon build --packages-select stackchan_raspimouse
+colcon build
 source install/setup.bash
-ros2 run stackchan_raspimouse motion_face
+ros2 run stackchan_turtlebot3 motion_face
 ```
 
-入力名が異なる場合は `--ros-args -r odom:=/raspimouse/odom` のように指定します。
+TurtleBot3 の入力は `ros2 topic info /odom` で型と配信元を確認できます。
+複数台の環境では、対象のオドメトリだけを指定します。
+
+```bash
+ros2 run stackchan_turtlebot3 motion_face --ros-args -r odom:=/tb3/odom
+```
+
+1機種だけビルドする場合も共通パッケージが必要です。
+例として `colcon build --packages-up-to stackchan_turtlebot3` を使えます。
 
 ### 実機なしで試す
 
@@ -41,7 +57,7 @@ ros2 run stackchan_raspimouse motion_face
 
 ```bash
 # 端末1
-ros2 run stackchan_raspimouse motion_face --ros-args \
+ros2 run stackchan_turtlebot3 motion_face --ros-args \
   -r odom:=/demo/odom -r stackchan/face/expression:=/demo/face
 
 # 端末2
@@ -58,7 +74,7 @@ ros2 topic pub -r 5 /demo/odom nav_msgs/msg/Odometry \
 ### テスト
 
 ```bash
-colcon test --packages-select stackchan_raspimouse
+colcon test --return-code-on-test-failure
 colcon test-result --verbose
 ```
 
