@@ -1,6 +1,6 @@
 # StackChan Friends
 
-StackChan smiles when your robot moves. Its face returns to normal when the robot stops or when no odometry data arrives for about one second.
+StackChan Friends is a collection of ROS 2 examples that show how StackChan can work with other robots.
 
 ## System overview
 
@@ -12,13 +12,13 @@ flowchart TB
     tb3["TurtleBot3<br/>Mobile base and LiDAR"]
     arm["RasPiGibbon<br/>Arm controller"]
     subgraph pc["Main PC · ROS 2"]
-        app["stackchan_friends<br/>Choose an expression"]
+        app["stackchan_friends<br/>ROS 2 examples"]
         agent["micro-ROS Agent"]
-        app -->|Expression| agent
+        app -->|Commands| agent
     end
     face["StackChan<br/>Display and sensors"]
-    mouse -->|/odom| app
-    tb3 -->|/odom| app
+    mouse -->|Robot data| app
+    tb3 -->|Robot data| app
     arm -. Planned .-> app
     agent -->|micro-ROS| face
 ```
@@ -35,7 +35,10 @@ colcon build
 source install/setup.bash
 ```
 
-## Run
+## Motion Face example
+
+Run `motion_face` to make StackChan smile when your robot moves.
+Its face returns to normal when the robot stops or sends no odometry data for about one second.
 
 Start your robot and connect [StackChan via micro-ROS](https://github.com/YusukeKato/stack-chan_micro-ros_arduino).
 Use the same `ROS_DOMAIN_ID` on all devices. Run one command for your robot.
