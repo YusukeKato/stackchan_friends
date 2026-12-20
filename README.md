@@ -2,6 +2,15 @@
 
 StackChan Friends is a collection of ROS 2 examples that show how StackChan can work with other robots.
 
+## Supported robots
+
+| Robot (product page) | Support | Software |
+| --- | --- | --- |
+| [StackChan](https://shop.m5stack.com/products/stackchan-kawaii-co-created-open-source-ai-desktop-robot) | Required for all examples | [Firmware](https://github.com/YusukeKato/stack-chan_micro-ros_arduino) |
+| [TurtleBot3](https://docs.robotis.com/docs/systems/turtlebot3/overview/) | Motion Face | [ROS 2](https://github.com/ROBOTIS-GIT/turtlebot3) |
+| [Raspberry Pi Mouse](https://rt-net.jp/mobility/products/raspberry-pi-mouse) | Motion Face | [ROS 2](https://github.com/YusukeKato/raspimouse_python_ros2) · [Driver](https://github.com/YusukeKato/raspimouse_python_driver) |
+| [RasPiGibbon](https://rt-net.jp/humanoid/raspberry-pi-gibbon) | Planned | [ROS 2](https://github.com/YusukeKato/raspigibbon_python_ros2) · [Driver](https://github.com/YusukeKato/raspigibbon_python_driver) |
+
 ## System overview
 
 The main PC runs the ROS 2 apps. Each robot controls its own hardware.
@@ -23,8 +32,6 @@ flowchart TB
     agent -->|micro-ROS| face
 ```
 
-See the robot software for Raspberry Pi Mouse ([ROS 2](https://github.com/YusukeKato/raspimouse_python_ros2), [driver](https://github.com/YusukeKato/raspimouse_python_driver)) and RasPiGibbon ([ROS 2](https://github.com/YusukeKato/raspigibbon_python_ros2), [driver](https://github.com/YusukeKato/raspigibbon_python_driver)).
-
 ## Build
 
 Use Ubuntu 24.04 and ROS 2 Jazzy. Run these commands in the repository root.
@@ -40,7 +47,7 @@ source install/setup.bash
 Run `motion_face` to make StackChan smile when your robot moves.
 Its face returns to normal when the robot stops or sends no odometry data for about one second.
 
-Start your robot and connect [StackChan via micro-ROS](https://github.com/YusukeKato/stack-chan_micro-ros_arduino).
+Start your robot and connect StackChan via micro-ROS.
 Use the same `ROS_DOMAIN_ID` on all devices. Run one command for your robot.
 
 | Robot | Command |
