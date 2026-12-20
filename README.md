@@ -7,7 +7,7 @@ StackChan Friends is a collection of ROS 2 examples that show how StackChan can 
 | Robot (product page) | Support | Software |
 | --- | --- | --- |
 | [StackChan](https://shop.m5stack.com/products/stackchan-kawaii-co-created-open-source-ai-desktop-robot) | Required for all examples | [Firmware](https://github.com/YusukeKato/stack-chan_micro-ros_arduino) |
-| [TurtleBot3](https://docs.robotis.com/docs/systems/turtlebot3/overview/) | Motion Face | [ROS 2](https://github.com/ROBOTIS-GIT/turtlebot3) |
+| [TurtleBot3](https://docs.robotis.com/docs/systems/turtlebot3/overview/) | Motion Voice, Motion Face | [ROS 2](https://github.com/ROBOTIS-GIT/turtlebot3) |
 | [Raspberry Pi Mouse](https://rt-net.jp/mobility/products/raspberry-pi-mouse) | Motion Face | [ROS 2](https://github.com/YusukeKato/raspimouse_python_ros2) · [Driver](https://github.com/YusukeKato/raspimouse_python_driver) |
 | [RasPiGibbon](https://rt-net.jp/humanoid/raspberry-pi-gibbon) | Planned | [ROS 2](https://github.com/YusukeKato/raspigibbon_python_ros2) · [Driver](https://github.com/YusukeKato/raspigibbon_python_driver) |
 
@@ -41,6 +41,42 @@ source /opt/ros/jazzy/setup.bash
 colcon build
 source install/setup.bash
 ```
+
+## Motion Voice example (TurtleBot3)
+
+StackChan speaks once when TurtleBot3 starts moving or changes direction.
+The PC reads `/odom` and sends text to `/stackchan/talk/say`.
+This example sends no motor commands and needs no OpenAI API key.
+
+| Motion | Speech |
+| --- | --- |
+| Forward | 前に進むよ |
+| Backward | バックするよ |
+| Turn right in place | 右に回るよ |
+| Turn left in place | 左に回るよ |
+
+On curves, StackChan announces forward or backward motion.
+It skips short changes during speech and stays silent when stopped.
+Speech may start after a short move ends.
+
+Start TurtleBot3 and use the same `ROS_DOMAIN_ID` on the PC.
+Use [StackChan's Talk setup](https://github.com/YusukeKato/stack-chan_micro-ros_arduino#talk) with `ENABLE_TALK = true`.
+If the agent, VOICEVOX and talk node are already running, skip terminal 1.
+
+```bash
+# Terminal 1, in the StackChan ROS 2 workspace
+source install/setup.bash
+env -u OPENAI_API_KEY ros2 launch stackchan_ros2 talk.launch.py agent:=true voicevox:=true no_body:=true
+
+# Terminal 2, in this repository
+source install/setup.bash
+ros2 run stackchan_turtlebot3 motion_voice
+```
+
+Wait for VOICEVOX and StackChan to connect before driving.
+For a different topic, add `--ros-args -r odom:=/tb3/odom`.
+
+VOICEVOX:春日部つむぎ (default voice)
 
 ## Motion Face example
 

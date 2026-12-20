@@ -14,5 +14,6 @@ setup(
     tests_require=['pytest'],
     entry_points={'console_scripts': [
         'motion_face = stackchan_turtlebot3.motion_face:main',
+        'motion_voice = stackchan_turtlebot3.motion_voice:main',
     ]},
 )
