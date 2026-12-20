@@ -67,4 +67,6 @@ flowchart TB
     agent -->|micro-ROS| face
 ```
 
+## License
+
 [Apache 2.0](LICENSE)
