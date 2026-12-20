@@ -3,7 +3,7 @@
   <name>stackchan_raspimouse</name>
   <version>0.1.0</version>
   <description>Show Raspberry Pi Mouse motion on StackChan's face.</description>
-  <maintainer email="YusukeKato@users.noreply.github.com">YusukeKato</maintainer>
+  <maintainer email="yusukekato.contact@gmail.com">YusukeKato</maintainer>
   <license>Apache-2.0</license>
   <exec_depend>stackchan_robot_bridge</exec_depend>
   <test_depend>python3-pytest</test_depend>
