@@ -1,0 +1,15 @@
+# Camera side. Keep the original wire IDs so an older server cannot mistake right for center.
+uint8 LEFT=0
+uint8 RIGHT=2
+uint8 pick_position
+# Match the cube size used to teach the gripper and arm poses.
+float64 cube_size_mm 30.0
+# Reject a goal if client and server modes disagree.
+bool hardware
+---
+bool success
+string message
+---
+string step
+# Nonzero on link checks only. The active client echoes this value on pick_and_place/ack.
+uint64 heartbeat

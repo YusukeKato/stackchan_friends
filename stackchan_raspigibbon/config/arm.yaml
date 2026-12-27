@@ -1,0 +1,37 @@
+pick_server:
+  ros__parameters:
+    # Example from a 95 mm reach trial. Retain the calibration lock until verified.
+    calibrated: false
+    cube_size_mm: 30.0  # Edge length used when teaching these poses.
+    config_file: ""  # Optional absolute path to the driver's TOML file.
+    # Camera left, right. Check both yaw signs and the loaded lift on your robot.
+    pick_yaw_deg: [30.0, -31.0]
+    # Lift in place. The separate drop location is ignored in this mode.
+    return_to_pick: true
+    # Approach from 90 mm above the grasp via 75 and 60 mm to 50 mm.
+    via_deg: [
+      14.6, -115.3, -49.3,
+      11.0, -123.7, -37.3
+    ]
+    lift_deg: [7.0, -128.4, -28.6]  # Nominal 50 mm above pick_deg.
+    # Shoulder, elbow, wrist at 45, 40, ... 5 mm above the grasp.
+    # Retrace in reverse while holding the cube, then descend before release.
+    lift_via_deg: [
+       4.5, -130.5, -24.0,
+       1.5, -132.3, -19.2,
+      -1.8, -133.8, -14.4,
+      -5.5, -135.1,  -9.4,
+      -9.6, -136.0,  -4.4,
+     -13.9, -136.7,   0.6,
+     -18.6, -137.1,  5.6,
+     -23.4, -137.1, 10.5,
+     -28.4, -136.8, 15.2
+    ]
+    place_yaw_deg: 90.0
+    # Shoulder, elbow and wrist angles, in degrees.
+    standby_deg: [45.0, -90.0, -45.0]  # Shoulder, elbow, wrist at rest
+    carry_deg: [15.6, -105.3, -60.3]
+    pick_deg: [-33.4, -136.2, 19.6]
+    place_deg: [-34.5, -132.4, 16.9]
+    open_deg: -45.0
+    grip_deg: -16.0
