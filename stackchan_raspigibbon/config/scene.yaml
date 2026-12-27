@@ -1,0 +1,16 @@
+# Arm, cubes and StackChan rest on one tabletop. Use one cube of each listed color.
+# The distance is measured horizontally from joint1's axis to the camera.
+/**:
+  ros__parameters:
+    colors: [red, blue]
+    cube_size_mm: 30.0
+    distance_mm: 280.0
+    # OpenCV HSV ranges, inclusive. H runs from 0 to 179, S and V from 0 to 255.
+    # A descending hue range wraps around zero (red covers 170–179 and 0–10).
+    hsv:
+      red:   {h: [170, 10],  s: [100, 255], v: [60, 255]}
+      blue:  {h: [100, 130], s: [100, 255], v: [60, 255]}
+      green: {h: [35, 85],   s: [100, 255], v: [60, 255]}
+    min_fraction: 0.04  # Minimum colored area per half at the default size and distance.
+    # Example left and right pickup windows in the camera image (x0, y0, x1, y1).
+    pick_windows: [0.18, 0.40, 0.32, 0.60, 0.68, 0.40, 0.82, 0.60]

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="390" viewBox="0 0 700 390"
+     role="img" aria-labelledby="title description">
+  <title id="title">Example tabletop layout viewed from above</title>
+  <desc id="description">StackChan faces RasPiGibbon. The camera is 280 mm from the base axis. The 30 mm cubes are blue on the camera's left and red on its right.</desc>
+  <rect width="700" height="390" rx="16" fill="#f6f8fb"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="18" fill="#1e334a">
+    <text x="676" y="31" text-anchor="end" font-size="15" fill="#52657b">Example · Top view</text>
+    <!-- Distance is measured from the rotation axis to the camera lens. -->
+    <path d="M324 54H574 M324 334H574" stroke="#96a6b8" stroke-dasharray="5 5"/>
+    <path d="M568 60V328" stroke="#455e78" stroke-width="2"/>
+    <path d="M568 54l-6 12h12z M568 334l-6-12h12z" fill="#455e78"/>
+    <text x="583" y="200" font-weight="bold">280 mm</text>
+    <!-- Opposing directions along the center line. -->
+    <path d="M261 159L324 334 388 159" fill="#d7eeec" fill-opacity=".5" stroke="#73b8b2" stroke-dasharray="5 5"/>
+    <path d="M324 93V297" stroke="#9eb7c1" stroke-width="2" stroke-dasharray="5 6"/>
+    <path d="M324 79v32m-8-8 8 8 8-8 M324 322v-44m-8 8 8-8 8 8"
+          fill="none" stroke="#087c79" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="262" y="52" text-anchor="end" font-weight="bold">RasPiGibbon</text>
+    <text x="262" y="73" text-anchor="end" fill="#52657b" font-size="16">Base axis</text>
+    <rect x="283" y="26" width="82" height="56" rx="10" fill="#e0e8f0" stroke="#455e78" stroke-width="2"/>
+    <circle cx="324" cy="54" r="19" fill="white" stroke="#455e78" stroke-width="2"/>
+    <circle cx="324" cy="54" r="6" fill="#1e334a"/>
+    <!-- Left and right are relative to StackChan. -->
+    <rect x="261" y="121" width="30" height="30" rx="3" fill="#2576db" stroke="#1253aa" stroke-width="2"/>
+    <rect x="358" y="121" width="30" height="30" rx="3" fill="#eb4a52" stroke="#bb2535" stroke-width="2"/>
+    <text x="245" y="134" text-anchor="end" fill="#1253aa" font-weight="bold">Left</text>
+    <text x="245" y="155" text-anchor="end" font-size="16">Blue · 30 mm</text>
+    <text x="404" y="134" fill="#bb2535" font-weight="bold">Right</text>
+    <text x="404" y="155" font-size="16">Red · 30 mm</text>
+    <text x="262" y="344" text-anchor="end" font-weight="bold">StackChan</text>
+    <text x="262" y="365" text-anchor="end" fill="#52657b" font-size="16">Camera</text>
+    <rect x="280" y="334" width="88" height="40" rx="9" fill="white" stroke="#455e78" stroke-width="2"/>
+    <rect x="290" y="330" width="68" height="9" rx="4" fill="#1e334a"/>
+    <circle cx="324" cy="334" r="8" fill="#087c79" stroke="white" stroke-width="2"/>
+  </g>
+</svg>
