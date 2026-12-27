@@ -46,10 +46,13 @@ class PickServer(Node):
         # Require all taught poses from the local arm file. No joint angles come from the PC.
         types = {tuple: Parameter.Type.DOUBLE_ARRAY, float: Parameter.Type.DOUBLE,
                  bool: Parameter.Type.BOOL}
-        self.settings = Settings(**{
-            f.name: f.type(self.declare_parameter(f.name, types[f.type]).value)
-            for f in fields(Settings)
-        })
+        poses = {}
+        for field in fields(Settings):
+            value = self.declare_parameter(field.name, types[field.type]).value
+            if field.name == 'lift_via_deg' and value is None:
+                continue  # No intermediate stops between the pick and lift poses.
+            poses[field.name] = field.type(value)
+        self.settings = Settings(**poses)
         self.plans = [self.settings.plan(i) for i in range(2)]
         self.busy = threading.Lock()
         self.fault = False

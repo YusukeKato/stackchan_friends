@@ -154,7 +154,8 @@ def execute(steps, feedback, check, arm=None, *, speed_deg_s=15., already_holdin
             origin = expected.copy()
             distance = max(abs(math.degrees(v - origin[j])) for j, v in targets.items())
             speed = min(speed_deg_s, 6.) if name == 'grasp' else speed_deg_s
-            duration = max(0.55, distance / speed)
+            # Servo move times are encoded in 10 ms ticks. Round up to respect the speed cap.
+            duration = max(0.55, math.ceil(100 * distance / speed) / 100)
             check()
             arm.move_joints(targets, duration)
             expected.update(targets)
@@ -171,7 +172,7 @@ def execute(steps, feedback, check, arm=None, *, speed_deg_s=15., already_holdin
                         if abs(math.degrees(actual[joint] - planned)) > 6:
                             raise RuntimeError(f'{name}: {joint} stopped tracking')
                     if now < end:
-                        time.sleep(0.05)
+                        time.sleep(min(0.05, end - now))
                         continue
                 if holding and errors['joint5'] < -4 and now >= end + 0.25:
                     raise RuntimeError('Gripper obstructed')

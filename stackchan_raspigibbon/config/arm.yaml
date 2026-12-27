@@ -14,19 +14,8 @@ pick_server:
       11.0, -123.7, -37.3
     ]
     lift_deg: [7.0, -128.4, -28.6]  # Nominal 50 mm above pick_deg.
-    # Shoulder, elbow, wrist at 45, 40, ... 5 mm above the grasp.
-    # Retrace in reverse while holding the cube, then descend before release.
-    lift_via_deg: [
-       4.5, -130.5, -24.0,
-       1.5, -132.3, -19.2,
-      -1.8, -133.8, -14.4,
-      -5.5, -135.1,  -9.4,
-      -9.6, -136.0,  -4.4,
-     -13.9, -136.7,   0.6,
-     -18.6, -137.1,  5.6,
-     -23.4, -137.1, 10.5,
-     -28.4, -136.8, 15.2
-    ]
+    # One timed move each way. Allow ~5 mm of outward travel at mid-lift.
+    # Optional lift_via_deg triples would split these moves into separate commands.
     place_yaw_deg: 90.0
     # Shoulder, elbow and wrist angles, in degrees.
     standby_deg: [45.0, -90.0, -45.0]  # Shoulder, elbow, wrist at rest

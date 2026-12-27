@@ -147,55 +147,109 @@ def test_holding_arm_rejects_drift_before_writing():
 def test_in_place_lift_geometry(server):
     """Regression against the nominal vertical path, not physical metrology."""
     steps = server.plans[0]
-    poses = [q for name, q in steps if name in ('lower_pick', 'lift', 'lower_place')
-             or name.startswith(('raise_descend_', 'return_descend_'))]
-    angles = np.array([[q['joint2'], q['joint3'], q['joint4']] for q in poses])
+    poses = dict(steps)
+    assert poses['lower_pick'] == poses['lower_place']
+    assert poses['above_pick'] == poses['lift'] == poses['above_pick_clear']
     # Equal effective link lengths fitted to the recorded trial levels.
-    # Keeping pitch constant cancels the tool offset in relative coordinates.
     def coordinates(q):
         a, b, pitch = np.cumsum(q)
         return np.array([-80.54*(math.sin(a)+math.sin(b)),
                          80.54*(math.cos(a)+math.cos(b)), math.degrees(pitch)])
 
-    origin = coordinates(angles[0])
-    heights = list(range(0, 51, 5)) + list(range(45, -1, -5))
-    for q, height in zip(angles, heights, strict=True):
-        assert coordinates(q)-origin == pytest.approx((0, height, 0), abs=0.2)
-    for start, end in zip(angles[:-1], angles[1:]):
-        for q in np.linspace(start, end, 11):
-            radius, _, pitch = coordinates(q)-origin
-            assert abs(radius) < 0.2 and abs(pitch) < 0.2
+    start = list(poses['lower_pick'].values())
+    end = list(poses['lift'].values())
+    path = np.array([coordinates(q) - coordinates(start) for q in np.linspace(start, end, 101)])
+    assert path[-1] == pytest.approx((0, 50, 0), abs=0.2)
+    assert np.all(np.diff(path[:, 1]) > 0)
+    assert max(abs(path[:, 0])) < 5.2  # Outward arc in mm during joint interpolation.
+    assert max(abs(path[:, 2])) < 0.2
+
+
+def test_explicit_lift_waypoints_still_apply(monkeypatch):
+    with server_context(monkeypatch, '-p', 'hardware:=true', '-p', 'calibrated:=true',
+                        '-p', 'lift_via_deg:=[-9.6, -136.0, -4.4]'):
+        node = PickServer()
+        try:
+            plan = dict(node.plans[0])
+            assert plan['raise_descend_0'] == plan['return_descend_0'] == plan['descend_0']
+        finally:
+            node.destroy_node()
 
 
 @pytest.mark.parametrize('slot', [0, 1])
-def test_timed_cycle_from_holding_pose(server, slot):
-    settings = server.settings
+@pytest.mark.parametrize('read_time', [0., 0.035, 0.080])
+def test_timed_cycle_from_holding_pose(server, slot, read_time):
     plan = server.plans[slot]
     arm = Mock()
     arm.config.joints = None
-    clock = [0.]
-    start = dict(dict(plan)['standby'], joint1=0., joint5=0.)
-    current = start.copy()
-    times = []
+    now = 0.
+    initial = dict(dict(plan)['standby'], joint1=0., joint5=0.)
+    start = goal = initial
+    issued = []
 
-    def move(targets, duration):
-        times.append(duration)
-        current.update(targets)
+    def advance(dt):
+        nonlocal now
+        now += dt
+
+    def position():
+        if not issued:
+            return initial.copy()
+        _, t, duration = issued[-1]
+        fraction = min(1., (now - t) / duration)
+        return {j: start[j] + fraction * (v - start[j]) for j, v in goal.items()}
 
     def read():
-        if times:
-            clock[0] += times[-1] + 0.01
-        return current.copy()
+        advance(read_time)
+        return position()
 
-    arm.move_joints.side_effect = move
+    def move(targets, duration):
+        nonlocal start, goal
+        start = position()
+        name, pose = plan[len(issued)]
+        assert targets == pose
+        speed = 6 if name == 'grasp' else server.settings.speed_deg_s
+        for j, v in targets.items():
+            assert abs(math.degrees(v - start[j])) <= speed * duration + 1e-8
+        goal = dict(start, **targets)
+        issued.append((name, now, duration))
+
     arm.read_joint_states.side_effect = read
-    with patch('stackchan_raspigibbon.motion.time.monotonic', side_effect=lambda: clock[0]), \
-            patch('stackchan_raspigibbon.motion.time.sleep',
-                  side_effect=lambda dt: clock.__setitem__(0, clock[0]+dt)):
-        execute(plan, Mock(), Mock(), arm, speed_deg_s=settings.speed_deg_s, already_holding=True)
-    assert current == start and len(times) == len(plan)
-    assert sum(times) < 120
+    arm.move_joints.side_effect = move
+    with patch('stackchan_raspigibbon.motion.time.monotonic', side_effect=lambda: now), \
+            patch('stackchan_raspigibbon.motion.time.sleep', side_effect=advance):
+        execute(plan, Mock(), Mock(), arm, speed_deg_s=server.settings.speed_deg_s,
+                already_holding=True)
+    assert len(issued) == len(plan)
+    names = [name for name, _, _ in issued]
+    assert names[names.index('above_pick'):names.index('above_pick_clear') + 1] == [
+        'above_pick', 'lower_pick', 'grasp', 'lift', 'lower_place', 'release', 'above_pick_clear']
+    for (name, t, duration), (_, next_t, _) in zip(issued, issued[1:]):
+        assert next_t >= t + duration
+        if name in ('lift', 'lower_place'):
+            assert duration == pytest.approx(5.36)
+    assert position() == pytest.approx(initial)
+    assert now < 120
     arm.set_torque.assert_not_called()
+
+
+def test_cancel_during_uninterrupted_lift(server):
+    poses = dict(server.plans[0])
+    start = dict(poses['lower_pick'], joint1=0., joint5=0.)
+    midway = {**start, **{j: (start[j] + v) / 2 for j, v in poses['lift'].items()}}
+    arm = Mock()
+    arm.config.joints = None
+    arm.read_joint_states.side_effect = [start, midway, midway]
+    steps = [('lift', poses['lift']), ('standby', poses['lower_pick'])]
+    def cancel():
+        if arm.read_joint_states.call_count == 2:
+            raise InterruptedError()
+
+    with patch('stackchan_raspigibbon.motion.time.monotonic', side_effect=[0., 2.68]), \
+            patch('stackchan_raspigibbon.motion.time.sleep'):
+        with pytest.raises(InterruptedError):
+            execute(steps, Mock(), cancel, arm, speed_deg_s=9., already_holding=True)
+    assert arm.move_joints.call_count == 2
+    arm.move_joints.assert_called_with(midway, 0.1)
 
 
 def test_missing_or_invalid_start_angle():
